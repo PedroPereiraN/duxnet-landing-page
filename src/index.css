@@ -17,14 +17,12 @@
   --breakpoint-desktop: 68rem;
 }
 
-/* Cores dos desenhos: fitas do fundo e mapa do Brasil */
+/* Cores dos desenhos: fitas do fundo */
 :root {
   color-scheme: light;
   --wave-light: #f9f9fa;
   --wave-mid: #e2e2e6;
   --wave-low: #d3d3d9;
-  --map-square: #c9c9cf;
-  --map-region: #8f8f98;
 }
 
 /* Modo escuro (utils/theme.ts): as mesmas classes, com outros valores. Os cinzas se invertem, então
@@ -48,8 +46,6 @@
   --wave-light: #1d1d20;
   --wave-mid: #161618;
   --wave-low: #131315;
-  --map-square: #3a3a41;
-  --map-region: #777781;
 }
 
 body {

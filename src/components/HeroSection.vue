@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
 import AnimatedWaveBackground from '@/components/AnimatedWaveBackground.vue'
-import BrazilNetworkMap from '@/components/BrazilNetworkMap.vue'
+import RegionMap from '@/components/RegionMap.vue'
 import Button from '@/components/Button.vue'
 import type { WaveSpec } from '@/utils/waves'
 import { whatsappLink } from '@/utils/whatsapp'
@@ -109,7 +109,7 @@ const highlights = [
     <AnimatedWaveBackground :waves="heroWaves" :stacked-waves="heroTopWaves" />
 
     <div
-      class="mx-auto grid w-full max-w-6xl items-center 2xl:max-w-[1600px] gap-12 tablet:grid-cols-[1.1fr_1fr] tablet:gap-6 md:gap-8 lg:gap-14"
+      class="mx-auto grid w-full max-w-6xl items-center 2xl:max-w-[1600px] gap-12 tablet:grid-cols-[1fr_1.2fr] tablet:gap-6 md:gap-8 lg:gap-14"
     >
       <!-- Texto -->
       <div class="flex min-w-0 flex-col items-start gap-6 sm:gap-7">
@@ -160,10 +160,11 @@ const highlights = [
         </ul>
       </div>
 
-      <!-- O Brasil em quadradinhos, com destaque para a região da Duxnet -->
-      <!-- No desktop, a largura também respeita a altura da tela, para o mapa caber inteiro -->
-      <BrazilNetworkMap
-        class="mx-auto w-full max-w-md lg:mr-0 lg:max-w-[max(28rem,calc(100dvh-11rem))]"
+      <!-- A região da Duxnet: mapa inclinado com as áreas atendidas pulsando -->
+      <!-- A partir do tablet, o mapa passa um pouco da coluna para a direita (as bordas dele somem, e a
+           hero corta o que sair da tela), para ficar grande e se destacar -->
+      <RegionMap
+        class="mx-auto w-full max-w-xl tablet:mx-0 tablet:w-[118%] tablet:max-w-none 2xl:w-[125%]"
       />
     </div>
   </section>
