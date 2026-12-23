@@ -61,25 +61,9 @@ const navGroups: { label: string; options: HeaderDropdownOption[] }[] = [
       },
     ],
   },
-  {
-    label: 'Sobre nossa internet',
-    options: [
-      {
-        label: 'Melhorar meu Wi-Fi',
-        icon: 'lucide:wifi',
-        to: { path: '/', hash: '#melhorar-wifi' },
-      },
-      { label: 'RB / MikroTik', icon: 'lucide:router', to: { path: '/', hash: '#mikrotik' } },
-      { label: 'Eventos', icon: 'lucide:party-popper', to: { path: '/', hash: '#eventos' } },
-      { label: 'Nossa fibra', icon: 'lucide:zap', to: { path: '/', hash: '#nossa-fibra' } },
-    ],
-  },
 ]
 
-const navLinks = [
-  { label: 'Sobre nós', to: { path: '/', hash: '#sobre-nos' } },
-  { label: 'Perguntas frequentes', to: { path: '/perguntas-frequentes' } },
-]
+const navLinks = [{ label: 'Perguntas frequentes', to: { path: '/perguntas-frequentes' } }]
 
 // Fica true assim que a página rola um pouco, para dar cor ao header
 const scrolled = ref(false)

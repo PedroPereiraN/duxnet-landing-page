@@ -19,14 +19,15 @@ import {
 const TURN = (-20 * Math.PI) / 180
 const FLATTEN = Math.cos((52 * Math.PI) / 180)
 
-// Recorte redondo do mapa (no chão), em unidades do mapa
-const WINDOW = { x: INSET_WIDTH / 2, y: INSET_HEIGHT / 2, r: 140 }
+// Recorte redondo do mapa (no chão), em unidades do mapa: justo em volta das áreas atendidas, para
+// não gastar tela com município vizinho que só vai aparecer apagado
+const WINDOW = { x: 162, y: 116, r: 110 }
 
 // Quanto o município sobe ao ganhar foco, e em quantas fatias a parede é desenhada
 const LIFT = 12
 const WALL_STEPS = 8
 
-const PAD = 10
+const PAD = 4
 const VIEW_WIDTH = WINDOW.r * 2 + PAD * 2
 const VIEW_HEIGHT = WINDOW.r * 2 * FLATTEN + LIFT + PAD * 2
 
@@ -46,7 +47,7 @@ const fadeMask = (() => {
   const rx = (WINDOW.r / VIEW_WIDTH) * 100
   const ry = ((WINDOW.r * FLATTEN) / VIEW_HEIGHT) * 100
   const cy = ((PAD + LIFT + WINDOW.r * FLATTEN) / VIEW_HEIGHT) * 100
-  const gradient = `radial-gradient(ellipse ${rx.toFixed(1)}% ${ry.toFixed(1)}% at 50% ${cy.toFixed(1)}%, #000 40%, transparent 96%)`
+  const gradient = `radial-gradient(ellipse ${rx.toFixed(1)}% ${ry.toFixed(1)}% at 50% ${cy.toFixed(1)}%, #000 58%, transparent 100%)`
   return { maskImage: gradient, WebkitMaskImage: gradient }
 })()
 
@@ -135,7 +136,7 @@ function onTapOutside(event: PointerEvent) {
   <div
     role="img"
     aria-label="Mapa da região de Cacoal, em Rondônia, e Rondolândia, em Mato Grosso, com as áreas onde a Duxnet atua pulsando: Cacoal, Ministro Andreazza, Rondolândia e Boa Vista do Pacarana"
-    class="relative"
+    class="inset-map relative"
     @pointerup="onTapOutside"
   >
     <svg
@@ -166,15 +167,6 @@ function onTapOutside(event: PointerEvent) {
         <pattern id="inset-dots" width="7" height="7" patternUnits="userSpaceOnUse">
           <circle cx="3.5" cy="3.5" r="0.55" class="inset-dot" />
         </pattern>
-        <!-- Ponto da sede: mais claro no meio, como uma luz acesa -->
-        <radialGradient id="inset-star">
-          <stop offset="0" stop-color="#ff8a8a" />
-          <stop offset="0.45" stop-color="#ff3b3b" />
-          <stop offset="1" stop-color="#dc2626" />
-        </radialGradient>
-        <filter id="inset-glow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="2.2" />
-        </filter>
         <filter id="inset-blur" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="5" />
         </filter>
@@ -266,14 +258,40 @@ function onTapOutside(event: PointerEvent) {
               </g>
             </g>
           </g>
-          <!-- Sede: um ponto brilhante (em pé, fora da inclinação), de onde sai o pulso -->
-          <g
-            :transform="`translate(${municipality.seatPoint.x.toFixed(1)} ${municipality.seatPoint.y.toFixed(1)})`"
-            :style="{ '--twinkle-delay': municipality.twinkle }"
-          >
-            <circle r="5.5" class="inset-star-glow" filter="url(#inset-glow)" />
-            <circle r="3" fill="url(#inset-star)" />
-          </g>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Pontos das sedes por cima, fora do degradê das bordas: todos brilham igual, mesmo os que
+         ficam perto da borda (Rondolândia e Pacarana). Sobem junto com a área em foco -->
+    <svg
+      :viewBox="`0 0 ${VIEW_WIDTH.toFixed(1)} ${VIEW_HEIGHT.toFixed(1)}`"
+      class="pointer-events-none absolute inset-0 size-full overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <!-- Ponto da sede: mais claro no meio, como uma luz acesa -->
+        <radialGradient id="inset-star">
+          <stop offset="0" stop-color="#ff8a8a" />
+          <stop offset="0.45" stop-color="#ff3b3b" />
+          <stop offset="1" stop-color="#dc2626" />
+        </radialGradient>
+        <filter id="inset-glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+      </defs>
+      <g
+        v-for="municipality in served"
+        :key="municipality.name"
+        :transform="`translate(${municipality.seatPoint.x.toFixed(1)} ${municipality.seatPoint.y.toFixed(1)})`"
+      >
+        <g
+          class="inset-star"
+          :class="{ 'is-focused': focused === municipality.name }"
+          :style="{ '--twinkle-delay': municipality.twinkle }"
+        >
+          <circle r="5.5" class="inset-star-glow" filter="url(#inset-glow)" />
+          <circle r="3" fill="url(#inset-star)" />
         </g>
       </g>
     </svg>
@@ -291,33 +309,54 @@ function onTapOutside(event: PointerEvent) {
 </template>
 
 <style scoped>
+/* Cinzas do mapa: no modo claro mais escuros, para a trama e as divisas aparecerem sobre o fundo
+   claro; no escuro, os cinzas do tema (que já se invertem) */
+.inset-map {
+  --map-dot: #b4b4bc;
+  --map-line: #a1a1aa;
+  --map-line-strong: #71717a;
+  --map-border: #52525b;
+}
+.inset-map:where(.dark *) {
+  --map-dot: var(--color-neutral-300);
+  --map-line: var(--color-neutral-300);
+  --map-line-strong: var(--color-neutral-500);
+  --map-border: var(--color-neutral-500);
+}
+
 .inset-dot {
-  fill: var(--color-neutral-300);
+  fill: var(--map-dot);
 }
 .inset-municipality {
   fill: none;
-  stroke: var(--color-neutral-300);
+  stroke: var(--map-line);
   stroke-width: 0.6;
   stroke-linejoin: round;
 }
 .inset-served {
   fill: var(--color-surface);
-  stroke: var(--color-neutral-400, var(--color-neutral-500));
+  stroke: var(--map-line-strong);
 }
 /* Mato Grosso com a divisa mais forte */
 .inset-mt {
-  stroke: var(--color-neutral-500);
+  stroke: var(--map-border);
   stroke-width: 1;
   stroke-dasharray: 3 2;
 }
 .inset-state {
-  fill: var(--color-neutral-500);
+  fill: var(--map-border);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.15em;
 }
 
-/* Ponto da sede: o brilho em volta "respira" devagar */
+/* Ponto da sede: sobe junto com a área em foco, e o brilho em volta "respira" devagar */
+.inset-star {
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.inset-star.is-focused {
+  transform: translateY(-12px);
+}
 .inset-star-glow {
   fill: var(--color-red-600);
   opacity: 0.55;

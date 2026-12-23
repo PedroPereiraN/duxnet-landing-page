@@ -2,6 +2,7 @@
 import { Icon } from '@iconify/vue'
 import { whatsappLink } from '@/utils/whatsapp'
 import { vReveal } from '@/utils/reveal'
+import StreetMapBackground from '@/components/StreetMapBackground.vue'
 
 interface Store {
   city: string
@@ -60,8 +61,10 @@ function mapsLink(store: Store) {
           v-for="(store, index) in stores"
           :key="store.city"
           v-reveal="index * 90"
-          class="flex flex-col gap-2 rounded-2xl border border-neutral-200 bg-surface p-4 sm:gap-3 sm:p-5"
+          class="relative isolate flex flex-col gap-2 overflow-hidden rounded-2xl border border-neutral-200 bg-surface p-4 sm:gap-3 sm:p-5"
         >
+          <!-- Fundo do cartão: um pedaço de mapa de rua, cada loja com um pedaço diferente -->
+          <StreetMapBackground :variant="index" />
           <span class="flex items-start gap-2 text-sm font-semibold text-neutral-900 sm:text-base">
             <Icon icon="lucide:map-pin" class="mt-0.5 size-4 shrink-0 text-red-600" />
             {{ store.city }} – {{ store.state }}
@@ -82,12 +85,14 @@ function mapsLink(store: Store) {
         </li>
       </ul>
 
-      <!-- Atendimento sem loja física e região ao redor -->
-      <div class="grid gap-4 md:grid-cols-2">
+      <!-- Atendimento sem loja física -->
+      <div class="flex justify-center">
         <div
           v-reveal
-          class="flex items-start gap-4 rounded-2xl border border-dashed border-neutral-300 p-5"
+          class="relative isolate flex w-full max-w-xl items-start gap-4 overflow-hidden rounded-2xl border border-dashed border-neutral-300 p-5"
         >
+          <!-- Fundo: um pedaço de mapa de rua, bem mais apagado que o dos cartões das lojas -->
+          <StreetMapBackground :variant="4" subtle />
           <span class="icon-chip size-10 rounded-xl">
             <Icon icon="lucide:map-pinned" class="size-5" />
           </span>
@@ -106,20 +111,6 @@ function mapsLink(store: Store) {
                 class="font-medium text-red-600 underline-offset-2 hover:underline"
                 >Fale com a gente pelo WhatsApp!</a
               >
-            </p>
-          </div>
-        </div>
-        <div
-          v-reveal="90"
-          class="flex items-start gap-4 rounded-2xl border border-dashed border-neutral-300 p-5"
-        >
-          <span class="icon-chip size-10 rounded-xl">
-            <Icon icon="lucide:tractor" class="size-5" />
-          </span>
-          <div>
-            <h3 class="font-semibold text-neutral-900">Regiões próximas e zona rural</h3>
-            <p class="text-sm text-neutral-600">
-              Atendemos também as regiões próximas a essas cidades, incluindo a zona rural.
             </p>
           </div>
         </div>

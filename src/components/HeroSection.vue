@@ -3,6 +3,7 @@ import { Icon } from '@iconify/vue'
 import AnimatedWaveBackground from '@/components/AnimatedWaveBackground.vue'
 import RegionMap from '@/components/RegionMap.vue'
 import Button from '@/components/Button.vue'
+import HeroMarquee from '@/components/HeroMarquee.vue'
 import type { WaveSpec } from '@/utils/waves'
 import { whatsappLink } from '@/utils/whatsapp'
 
@@ -91,25 +92,18 @@ const heroTopWaves: WaveSpec[] = [
     tone: 'c',
   },
 ]
-
-// Conteúdo de exemplo: troque pelos dados reais da Duxnet.
-const highlights = [
-  { icon: 'lucide:map', value: 'Urbano e rural', label: 'cobertura ampla' },
-  { icon: 'lucide:building-2', value: 'Empresas', label: 'planos dedicados' },
-  { icon: 'lucide:headset', value: 'Todos os dias', label: 'inclusive domingos e feriados' },
-]
 </script>
 
 <template>
   <section
     id="hero-section"
-    class="hero-bg relative isolate flex min-h-dvh w-full items-center overflow-hidden px-5 pt-24 pb-12 sm:px-10 xl:px-[10vw] sm:pt-28 sm:pb-16"
+    class="hero-bg relative isolate flex min-h-dvh w-full flex-col justify-center overflow-hidden px-5 pt-24 pb-12 sm:px-10 xl:px-[10vw] sm:pt-28 sm:pb-16"
   >
     <!-- Fundo: fitas cinza suaves, como seda, ondulando devagar -->
     <AnimatedWaveBackground :waves="heroWaves" :stacked-waves="heroTopWaves" />
 
     <div
-      class="mx-auto grid w-full max-w-6xl items-center 2xl:max-w-[1600px] gap-12 tablet:grid-cols-[1fr_1.2fr] tablet:gap-6 md:gap-8 lg:gap-14"
+      class="mx-auto grid w-full max-w-6xl items-center 2xl:max-w-[1600px] gap-12 tablet:grid-cols-[1fr_1fr] tablet:gap-6 md:gap-8 lg:gap-14"
     >
       <!-- Texto -->
       <div class="flex min-w-0 flex-col items-start gap-6 sm:gap-7">
@@ -143,29 +137,18 @@ const highlights = [
             Consultar cobertura
           </Button>
         </div>
-
-        <ul
-          class="mt-2 grid w-full max-w-lg 2xl:max-w-2xl grid-cols-3 gap-3 border-t border-neutral-200 pt-6 sm:gap-4"
-        >
-          <li v-for="item in highlights" :key="item.label" class="flex min-w-0 flex-col gap-1">
-            <Icon :icon="item.icon" class="size-5 text-red-600" />
-            <span
-              class="text-sm leading-tight font-semibold text-neutral-900 sm:text-lg tablet:text-sm lg:text-lg"
-              >{{ item.value }}</span
-            >
-            <span class="text-xs text-neutral-500 sm:text-sm tablet:text-xs lg:text-sm">{{
-              item.label
-            }}</span>
-          </li>
-        </ul>
       </div>
 
       <!-- A região da Duxnet: mapa inclinado com as áreas atendidas pulsando -->
-      <!-- A partir do tablet, o mapa passa um pouco da coluna para a direita (as bordas dele somem, e a
-           hero corta o que sair da tela), para ficar grande e se destacar -->
+      <!-- No celular, até 576px; no tablet e no PC, ao lado do texto, passa um pouco da coluna dele
+           para a direita (as bordas do mapa somem, então não aparece corte) -->
       <RegionMap
-        class="mx-auto w-full max-w-xl tablet:mx-0 tablet:w-[118%] tablet:max-w-none 2xl:w-[125%]"
+        class="mx-auto w-full max-w-xl tablet:mx-0 tablet:w-[110%] tablet:max-w-none 2xl:w-[115%]"
       />
     </div>
+
+    <!-- O que a Duxnet oferece: faixa de ponta a ponta da hero (passando por cima do respiro das
+         laterais) -->
+    <HeroMarquee class="mt-10 -mx-5 self-stretch sm:mt-14 sm:-mx-10 xl:-mx-[10vw]" />
   </section>
 </template>

@@ -159,6 +159,6 @@ export const insetDistricts: (InsetMunicipality & { parent: string })[] = [
 export const insetSeats: Record<string, { x: number; y: number; reach: number }> = {
   Cacoal: { x: 132, y: 163.6, reach: 127 },
   'Ministro Andreazza': { x: 118.3, y: 115.2, reach: 55 },
-  Rondolândia: { x: 127.5, y: 44, reach: 152 },
-  'Boa Vista do Pacarana': { x: 237, y: 88.4, reach: 71 },
+  Rondolândia: { x: 127.5, y: 44, reach: 140 },
+  'Boa Vista do Pacarana': { x: 237, y: 88.4, reach: 63 },
 }
