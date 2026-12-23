@@ -75,6 +75,9 @@ const served = [
     ...municipality,
     seat,
     clipId: `inset-clip-${index}`,
+    seatPoint: project(seat.x, seat.y),
+    // Cada estrela brilha num tempo diferente
+    twinkle: `${(-index * 0.7).toFixed(1)}s`,
     label: municipality.name,
     parentD,
     parentClip: parentD ? `url(#inset-parent-${index})` : undefined,
@@ -154,12 +157,6 @@ function onTapOutside(event: PointerEvent) {
             <path :d="municipality.parentD" />
           </clipPath>
         </template>
-        <!-- Sede: vermelho cheio no meio, sumindo na borda para se misturar com o mapa -->
-        <radialGradient id="inset-seat">
-          <stop offset="0" stop-color="#dc2626" />
-          <stop offset="0.4" stop-color="#dc2626" />
-          <stop offset="1" stop-color="#dc2626" stop-opacity="0" />
-        </radialGradient>
         <!-- Pulso: mais fraco no meio e mais forte na frente da onda -->
         <radialGradient id="inset-pulse">
           <stop offset="0" stop-color="#dc2626" stop-opacity="0.15" />
@@ -169,6 +166,15 @@ function onTapOutside(event: PointerEvent) {
         <pattern id="inset-dots" width="7" height="7" patternUnits="userSpaceOnUse">
           <circle cx="3.5" cy="3.5" r="0.55" class="inset-dot" />
         </pattern>
+        <!-- Ponto da sede: mais claro no meio, como uma luz acesa -->
+        <radialGradient id="inset-star">
+          <stop offset="0" stop-color="#ff8a8a" />
+          <stop offset="0.45" stop-color="#ff3b3b" />
+          <stop offset="1" stop-color="#dc2626" />
+        </radialGradient>
+        <filter id="inset-glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
         <filter id="inset-blur" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="5" />
         </filter>
@@ -258,14 +264,15 @@ function onTapOutside(event: PointerEvent) {
                   </template>
                 </circle>
               </g>
-              <!-- Sede: o ponto de onde sai o pulso -->
-              <circle
-                :cx="municipality.seat.x"
-                :cy="municipality.seat.y"
-                r="5"
-                fill="url(#inset-seat)"
-              />
             </g>
+          </g>
+          <!-- Sede: um ponto brilhante (em pé, fora da inclinação), de onde sai o pulso -->
+          <g
+            :transform="`translate(${municipality.seatPoint.x.toFixed(1)} ${municipality.seatPoint.y.toFixed(1)})`"
+            :style="{ '--twinkle-delay': municipality.twinkle }"
+          >
+            <circle r="5.5" class="inset-star-glow" filter="url(#inset-glow)" />
+            <circle r="3" fill="url(#inset-star)" />
           </g>
         </g>
       </g>
@@ -310,6 +317,21 @@ function onTapOutside(event: PointerEvent) {
   letter-spacing: 0.15em;
 }
 
+/* Ponto da sede: o brilho em volta "respira" devagar */
+.inset-star-glow {
+  fill: var(--color-red-600);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: inset-star-glow 2.4s ease-in-out infinite var(--twinkle-delay);
+}
+@keyframes inset-star-glow {
+  50% {
+    opacity: 0.9;
+    transform: scale(1.25);
+  }
+}
+
 /* O nome sobe junto com a área em foco */
 .inset-label {
   transition:
@@ -321,6 +343,12 @@ function onTapOutside(event: PointerEvent) {
 }
 
 /* Peça que sobe: `--lift` anima de 0 a LIFT, e a parede, o topo e a sombra seguem ele */
+@media (prefers-reduced-motion: reduce) {
+  .inset-star-glow {
+    animation: none;
+  }
+}
+
 @property --lift {
   syntax: '<number>';
   inherits: true;
