@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { Icon } from '@iconify/vue'
 import { onMounted, onUnmounted, ref, useId } from 'vue'
+import { openComboInternet, type ComboInternetKind } from '@/utils/combo'
 import { plansTab, type PlansTab } from '@/utils/plansTab'
 
 export interface HeaderDropdownOption {
@@ -9,6 +10,8 @@ export interface HeaderDropdownOption {
   to: { path: string; hash?: string }
   /** Aba da seção dos planos que a opção abre, se for para lá */
   tab?: PlansTab
+  /** Tipo de internet já escolhido em "Crie seu combo", se for para lá */
+  combo?: ComboInternetKind
 }
 
 defineProps<{
@@ -57,6 +60,7 @@ function closeWithEscape() {
 
 function choose(option: HeaderDropdownOption) {
   if (option.tab) plansTab.value = option.tab
+  if (option.combo) openComboInternet(option.combo)
   open.value = false
 }
 

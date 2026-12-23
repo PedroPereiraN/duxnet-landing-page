@@ -3,6 +3,7 @@ import { Icon } from '@iconify/vue'
 import Button from '@/components/Button.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import HeaderDropdown, { type HeaderDropdownOption } from '@/components/HeaderDropdown.vue'
+import { openComboInternet } from '@/utils/combo'
 import { plansTab } from '@/utils/plansTab'
 import SiteLogo from '@/components/SiteLogo.vue'
 import { whatsappLink } from '@/utils/whatsapp'
@@ -36,6 +37,12 @@ const navGroups: { label: string; options: HeaderDropdownOption[] }[] = [
         to: { path: '/', hash: '#duxmovel' },
         tab: 'chip',
       },
+      {
+        label: 'Crie seu combo',
+        icon: 'lucide:blocks',
+        to: { path: '/', hash: '#crie-seu-combo' },
+        combo: 'cidade',
+      },
     ],
   },
   {
@@ -59,6 +66,12 @@ const navGroups: { label: string; options: HeaderDropdownOption[] }[] = [
         to: { path: '/', hash: '#telefonia' },
         tab: 'empresas',
       },
+      {
+        label: 'Crie seu combo',
+        icon: 'lucide:blocks',
+        to: { path: '/', hash: '#crie-seu-combo' },
+        combo: 'empresa',
+      },
     ],
   },
 ]
@@ -74,6 +87,7 @@ const openGroup = ref<string | null>(null)
 
 function chooseMobileOption(option: HeaderDropdownOption) {
   if (option.tab) plansTab.value = option.tab
+  if (option.combo) openComboInternet(option.combo)
   menuOpen.value = false
 }
 

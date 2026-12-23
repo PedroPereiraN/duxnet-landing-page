@@ -61,7 +61,7 @@ const shields = [{ x: 520, y: 688, label: '364' }]
     :viewBox="viewBox"
     preserveAspectRatio="xMidYMid slice"
     class="street-map pointer-events-none absolute inset-0 -z-10 size-full"
-    :class="{ 'opacity-40': subtle }"
+    :class="{ 'opacity-60 dark:opacity-40': subtle }"
     aria-hidden="true"
   >
     <defs>
@@ -125,18 +125,19 @@ const shields = [{ x: 520, y: 688, label: '364' }]
 </template>
 
 <style scoped>
-/* Cores do mapa: cinzas bem próximos do fundo da seção, para não brigar com o conteúdo */
+/* Cores do mapa: no claro, um pouco mais de contraste entre chão, rua e contorno, para o desenho
+   aparecer sobre o cartão branco */
 .street-map {
   --street-road: #ffffff;
-  --street-casing: #dcdce1;
+  --street-casing: #c9c9d0;
   --street-highway: #ffffff;
-  --street-highway-casing: #c8c8cf;
-  --street-lane: #d4d4d8;
-  --street-water: #dfe0e6;
-  --street-shield: #8f8f98;
-  --street-land: #f0f0f2;
+  --street-highway-casing: #b0b0b9;
+  --street-lane: #c4c4cb;
+  --street-water: #d3d5de;
+  --street-shield: #7a7a84;
+  --street-land: #e7e7eb;
   /* Some em cima e à esquerda, onde fica o texto do cartão, e aparece no canto de baixo à direita */
-  mask-image: linear-gradient(to bottom right, transparent 25%, rgb(0 0 0 / 0.9) 100%);
+  mask-image: linear-gradient(to bottom right, transparent 10%, #000 85%);
 }
 .street-map:where(.dark *) {
   --street-land: #1f1f23;
